@@ -356,7 +356,7 @@ export default function ProjectsClient({ initialData, initialOpen = false }: { i
       )}
 
       {/* Table */}
-      <div className="[&_tr]:group">
+      <div>
         <DataTable
           columns={columns}
           data={paginated}

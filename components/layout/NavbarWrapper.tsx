@@ -5,7 +5,8 @@ import { Navbar } from "./Navbar";
 
 export async function NavbarWrapper() {
   let projectLinks:    Array<{ label: string; href: string }> = [];
-  let subsidiaryLinks: Array<{ label: string; href: string }> = [];
+  // undefined = lookup failed (keep the nav item); [] = none exist (hide it)
+  let subsidiaryLinks: Array<{ label: string; href: string }> | undefined;
 
   try {
     await connectToDatabase();

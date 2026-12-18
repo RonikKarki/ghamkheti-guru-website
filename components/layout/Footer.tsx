@@ -7,6 +7,7 @@ import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { connectToDatabase } from "@/lib/mongodb";
 import FooterSettings from "@/models/FooterSettings";
 import ContactContent from "@/models/ContactContent";
+import Subsidiary from "@/models/Subsidiary";
 
 const SOCIAL_SVGS: Record<string, React.ReactNode> = {
   twitter: (
@@ -75,12 +76,15 @@ export async function Footer() {
     phone:   siteConfig.phone,
     address: siteConfig.address,
   };
+  let hideSubsidiaries = false; // stays false if the lookup fails
   try {
     await connectToDatabase();
-    const [rawSettings, rawContact] = await Promise.all([
+    const [rawSettings, rawContact, activeSubsidiary] = await Promise.all([
       FooterSettings.findOne().lean() as Promise<FooterLinksData | null>,
       ContactContent.findOne({ section: "contact_info" }).lean() as Promise<Partial<ContactInfo> | null>,
+      Subsidiary.exists({ isActive: true }),
     ]);
+    hideSubsidiaries = !activeSubsidiary;
     if (rawSettings) linksData = rawSettings;
     if (rawContact) {
       contactInfo = {
@@ -93,7 +97,14 @@ export async function Footer() {
     // use fallback
   }
 
-  const settings  = { ...linksData, ...contactInfo };
+  const isVisible = (link: { href: string }) =>
+    !(hideSubsidiaries && /^\/subsidiaries(?:[/?#]|$)/.test(link.href));
+  const settings  = {
+    ...linksData,
+    ...contactInfo,
+    companyLinks: linksData.companyLinks.filter(isVisible),
+    sectorLinks:  linksData.sectorLinks.filter(isVisible),
+  };
   const year      = new Date().getFullYear();
   const copyright = settings.copyrightText || `© ${year} ${siteConfig.name}. All rights reserved.`;
   const activeSocials = settings.socialLinks.filter((s) => s.enabled && s.href);

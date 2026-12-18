@@ -139,7 +139,11 @@ export default function SubsidiariesClient({
     if (!deleteTarget) return;
     startTransition(async () => {
       const res = await fetch(`/api/admin/subsidiaries/${deleteTarget._id}`, { method: "DELETE" });
-      if (!res.ok) { error("Delete failed"); return; }
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        error("Delete failed", json?.error ?? "Unknown error");
+        return;
+      }
       setSubsidiaries((prev) => prev.filter((s) => s._id !== deleteTarget._id));
       success("Subsidiary deleted");
       setDeleteTarget(null);
@@ -204,7 +208,7 @@ export default function SubsidiariesClient({
     {
       header: "", key: "actions", className: "w-8",
       render: (s) => (
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1">
           <button
             onClick={(e) => { e.stopPropagation(); toggleActive(s); }}
             className="p-1.5 rounded-lg text-foreground-subtle hover:text-primary hover:bg-primary/10 transition-colors"
@@ -273,7 +277,7 @@ export default function SubsidiariesClient({
         />
       </div>
 
-      <div className="[&_tr]:group">
+      <div>
         <DataTable
           columns={columns}
           data={filtered}

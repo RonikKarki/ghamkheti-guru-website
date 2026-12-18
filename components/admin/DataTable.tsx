@@ -93,7 +93,7 @@ export function DataTable<T>({
                 key={keyExtractor(row)}
                 onClick={() => onRowClick?.(row)}
                 className={cn(
-                  "transition-colors hover:bg-surface",
+                  "group transition-colors hover:bg-surface",
                   onRowClick && "cursor-pointer"
                 )}
               >

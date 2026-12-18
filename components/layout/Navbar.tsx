@@ -23,7 +23,10 @@ export function Navbar({ projectLinks, subsidiaryLinks }: NavbarProps) {
   const pathname                        = usePathname();
   const dropdownRef                     = useRef<HTMLDivElement>(null);
 
-  const resolvedNavItems = navItems.map((item) => {
+  const hasNoSubsidiaries = subsidiaryLinks?.length === 0;
+  const visibleNavItems   = navItems.filter((item) => !(hasNoSubsidiaries && item.href === "/subsidiaries"));
+
+  const resolvedNavItems = visibleNavItems.map((item) => {
     if (item.label === "Projects") {
       return { ...item, children: [{ label: "All Projects", href: "/projects" }, ...(projectLinks ?? [])] };
     }

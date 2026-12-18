@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
 import { withApiHandler } from "@/lib/api-error";
 import { apiSuccess, apiCreated, apiBadRequest } from "@/lib/api-response";
 import { assertRole } from "@/lib/auth-utils";
@@ -57,5 +58,6 @@ export const POST = withApiHandler(async (req: NextRequest) => {
   if (ogImage)         doc.ogImage         = ogImage;
 
   const sub = await Subsidiary.create(doc);
+  revalidatePath("/", "layout"); // refresh the navbar on cached pages
   return apiCreated(sub, "Subsidiary created successfully");
 });

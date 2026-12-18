@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { withApiHandler } from "@/lib/api-error";
 import { apiSuccess } from "@/lib/api-response";
 import { assertRole } from "@/lib/auth-utils";
@@ -47,5 +48,6 @@ export const POST = withApiHandler(async () => {
     seoDescription:  "Rice milling and food processing subsidiary of Ghamkheti Guru Company Limited, based in Gaindakot, Nawalpur. Producing Sona Mansuli, Jeera Masino, and Katarni rice.",
   });
 
+  revalidatePath("/", "layout"); // refresh the navbar on cached pages
   return apiSuccess({ seeded: true }, "Initial subsidiary seeded successfully");
 });
